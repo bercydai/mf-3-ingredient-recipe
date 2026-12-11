@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const RECIPE_CHAR_CAP = 160;
@@ -21,12 +21,13 @@ function checkRecipeLine(text: string): void {
 
 function writeRecipeEntry(): void {
   checkRecipeLine(RECIPE_LINE);
-  const targetDir = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(targetDir, { recursive: true, mode: 0o755 });
+  const targetDir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(targetDir)) {
+    mkdirSync(targetDir, { recursive: true, mode: 0o755 });
+  }
   const targetFile = join(targetDir, "entry.txt");
   writeFileSync(targetFile, RECIPE_LINE, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(targetDir, 0o755);
     chmodSync(targetFile, 0o644);
   }
 }
